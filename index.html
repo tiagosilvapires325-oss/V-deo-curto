@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BlackShorts</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+:root{
+--primary:#000;
+--secondary:#111;
+--accent:#ff0050;
+--text:#fff;
+--border:#222;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif;}
+
+body{
+background:var(--primary);
+color:var(--text);
+height:100vh;
+overflow:hidden;
+}
+
+/* SPLASH */
+.splash{
+position:fixed;
+inset:0;
+background:black;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+z-index:10;
+transition:.8s;
+}
+
+.splash.hidden{opacity:0;visibility:hidden;}
+
+.splash h1{
+font-size:40px;
+color:var(--accent);
+}
+
+.bar{
+width:200px;
+height:4px;
+background:#222;
+margin-top:20px;
+overflow:hidden;
+}
+
+.bar div{
+height:100%;
+width:0%;
+background:var(--accent);
+transition:2s;
+}
+
+/* LOGIN */
+.login{
+position:fixed;
+inset:0;
+background:black;
+display:flex;
+justify-content:center;
+align-items:center;
+z-index:9;
+}
+
+.login.hidden{display:none;}
+
+.login-box{
+background:#111;
+padding:30px;
+border-radius:15px;
+width:90%;
+max-width:350px;
+text-align:center;
+}
+
+.login-box input{
+width:100%;
+padding:15px;
+margin:15px 0;
+border:none;
+border-radius:10px;
+background:#222;
+color:white;
+}
+
+.login-box button{
+width:100%;
+padding:15px;
+border:none;
+border-radius:10px;
+background:var(--accent);
+color:white;
+font-size:16px;
+cursor:pointer;
+}
+
+/* APP */
+.app{
+display:none;
+height:100vh;
+}
+
+.app.active{display:block;}
+
+.feed{
+height:100vh;
+overflow-y:auto;
+scroll-snap-type:y mandatory;
+}
+
+.video{
+height:100vh;
+scroll-snap-align:start;
+position:relative;
+}
+
+video{
+width:100%;
+height:100%;
+object-fit:cover;
+}
+
+/* OVERLAY */
+.overlay{
+position:absolute;
+bottom:0;
+width:100%;
+padding:20px;
+display:flex;
+justify-content:space-between;
+background:linear-gradient(transparent,rgba(0,0,0,.8));
+}
+
+.info{
+max-width:70%;
+}
+
+.actions{
+display:flex;
+flex-direction:column;
+gap:20px;
+align-items:center;
+}
+
+.actions button{
+background:none;
+border:none;
+color:white;
+font-size:22px;
+cursor:pointer;
+}
+
+.actions span{
+font-size:13px;
+}
+
+.liked i{color:#ff375f}
+
+/* COMMENTS */
+.comments{
+position:fixed;
+right:-100%;
+top:0;
+width:100%;
+max-width:350px;
+height:100%;
+background:#111;
+transition:.4s;
+z-index:20;
+display:flex;
+flex-direction:column;
+}
+
+.comments.active{right:0;}
+
+.comments header{
+padding:15px;
+border-bottom:1px solid #222;
+display:flex;
+justify-content:space-between;
+}
+
+.comments main{
+flex:1;
+padding:15px;
+overflow:auto;
+}
+
+.comments footer{
+padding:10px;
+display:flex;
+gap:10px;
+}
+
+.comments input{
+flex:1;
+padding:10px;
+border-radius:20px;
+border:none;
+background:#222;
+color:white;
+}
+
+.comments button{
+background:var(--accent);
+border:none;
+border-radius:50%;
+width:40px;
+color:white;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- SPLASH -->
+<div class="splash" id="splash">
+<h1>BlackShorts</h1>
+<div class="bar"><div id="bar"></div></div>
+</div>
+
+<!-- LOGIN -->
+<div class="login" id="login">
+<div class="login-box">
+<h2>Entrar</h2>
+<input id="user" placeholder="Seu nome">
+<button onclick="entrar()">Entrar</button>
+</div>
+</div>
+
+<!-- APP -->
+<div class="app" id="app">
+<div class="feed">
+
+<!-- VIDEO 1 -->
+<div class="video">
+<video loop muted playsinline>
+<source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4">
+</video>
+
+<div class="overlay">
+<div class="info">
+<b>@johndoe</b>
+<p>Aventura nas montanhas 🏔️</p>
+</div>
+
+<div class="actions">
+<button onclick="like(this)">
+<i class="fa-regular fa-heart"></i>
+</button>
+<span>12K</span>
+
+<button onclick="openComments()">
+<i class="fa-regular fa-comment"></i>
+</button>
+
+<button>
+<i class="fa-solid fa-share"></i>
+</button>
+</div>
+</div>
+</div>
+
+<!-- VIDEO 2 -->
+<div class="video">
+<video loop muted playsinline>
+<source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4">
+</video>
+
+<div class="overlay">
+<div class="info">
+<b>@blackshorts</b>
+<p>Vídeo teste 🔥</p>
+</div>
+
+<div class="actions">
+<button onclick="like(this)">
+<i class="fa-regular fa-heart"></i>
+</button>
+<span>3K</span>
+
+<button onclick="openComments()">
+<i class="fa-regular fa-comment"></i>
+</button>
+
+<button>
+<i class="fa-solid fa-share"></i>
+</button>
+</div>
+</div>
+</div>
+
+</div>
+</div>
+
+<!-- COMMENTS -->
+<div class="comments" id="comments">
+<header>
+<b>Comentários</b>
+<button onclick="closeComments()">✕</button>
+</header>
+<main>
+<p><b>@user1</b> Top demais 🔥</p>
+<p><b>@user2</b> Curti muito</p>
+</main>
+<footer>
+<input placeholder="Comentar...">
+<button>➤</button>
+</footer>
+</div>
+
+<script>
+// SPLASH
+setTimeout(()=>{
+document.getElementById('bar').style.width='100%';
+},200);
+
+setTimeout(()=>{
+document.getElementById('splash').classList.add('hidden');
+},2600);
+
+// LOGIN
+function entrar(){
+document.getElementById('login').classList.add('hidden');
+document.getElementById('app').classList.add('active');
+playVisible();
+}
+
+// LIKE
+function like(btn){
+btn.classList.toggle('liked');
+btn.querySelector('i').classList.toggle('fa-regular');
+btn.querySelector('i').classList.toggle('fa-solid');
+}
+
+// COMMENTS
+function openComments(){
+document.getElementById('comments').classList.add('active');
+}
+
+function closeComments(){
+document.getElementById('comments').classList.remove('active');
+}
+
+// AUTOPLAY
+const videos=document.querySelectorAll('video');
+const obs=new IntersectionObserver(entries=>{
+entries.forEach(e=>{
+if(e.isIntersecting){
+e.target.play();
+}else{
+e.target.pause();
+}
+});
+},{threshold:.6});
+
+videos.forEach(v=>obs.observe(v));
+</script>
+
+</body>
+</html>
